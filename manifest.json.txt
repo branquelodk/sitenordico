@@ -1,0 +1,108 @@
+<style>
+    body {
+        background: linear-gradient(135deg, #0d001f, #1a0033, #330066, #660099, #ff00ff);
+        background-size: 400% 400%;
+        animation: neonBG 12s ease infinite;
+        font-family: 'Arial', sans-serif;
+        color: #fff;
+        margin: 0;
+        padding: 20px;
+        text-align: center;
+    }
+
+    @keyframes neonBG {
+        0% {background-position: 0% 50%;}
+        50% {background-position: 100% 50%;}
+        100% {background-position: 0% 50%;}
+    }
+: cover;
+        font-family: 'Arial', sans-serif;
+        color: #fff;
+        margin: 0;
+        padding: 20px;
+        text-align: center;
+    }
+    .player-container {
+        max-width: 420px;
+        margin: auto;
+        background: rgba(10,10,20,0.85);
+        padding: 20px;
+        border-radius: 20px;
+        box-shadow: 0 0 25px rgba(255,0,200,0.5), 0 0 45px rgba(0,150,255,0.4);
+        backdrop-filter: blur(6px);
+    }
+    .player-logo img {
+        width: 100%;
+        border-radius: 10px;
+    }
+    .info-box {
+        margin-top: 15px;
+        padding: 15px;
+        background: #000;
+        border-radius: 10px;
+        text-align: left;
+    }
+    audio {
+        width: 100%;
+        margin-top: 15px;
+    }
+    .label {
+        font-weight: bold;
+        color: #ff00ff;
+        text-shadow: 0 0 8px #ff00ff;
+    }
+</style>
+
+    <div class="player-container">
+        <div class="player-logo">
+            <img src="https://xatimg.com/image/SNImgBzdzmkD.png" alt="Rádio Hits Brasil" />
+        </div>
+
+        <audio id="radioPlayer" controls>
+            <source src="https://servidor34.brlogic.com:7098/live" type="audio/mpeg" />
+        </audio>
+
+        <div class="info-box">
+            <div><span class="label">🎧 DJ Ao Vivo:</span> <span id="dj"></span></div>
+            <div><span class="label">🎵 Música Atual:</span> <span id="now"></span></div>
+            <div><span class="label">👥 Ouvintes:</span> <span id="ouvintes"></span></div>
+            <hr>
+            <div><span class="label">📻 Últimas Músicas:</span></div>
+            <ul id="historico"></ul>
+        </div>
+    </div>
+
+<script>
+    // Configure sua API aqui
+    // API da BRLOGIC — substitua pelo seu ID de rádio
+    const API_URL = "https://streaming.brlogic.com/api/json/<SEU_ID>/info";;
+
+    async function atualizarDados() {
+        try {
+            const req = await fetch(API_URL);
+            const data = await req.json();
+
+            document.getElementById("dj").innerText = data.locutor || "Desconhecido";
+            document.getElementById("now").innerText = data.programacao.titulo || "--";
+            document.getElementById("ouvintes").innerText = data.ouvintes || 0;
+
+            const historico = document.getElementById("historico");
+            historico.innerHTML = "";
+            if (data.ultimas_musicas && data.historico.length) {
+                data.historico.forEach(m => {
+                    const li = document.createElement("li");
+                    li.textContent = m;
+                    historico.appendChild(li);
+                });
+            }
+
+        } catch (e) {
+            console.log("Erro ao buscar dados do streaming", e);
+        }
+    }
+
+    setInterval(atualizarDados, 5000);
+    atualizarDados();
+</script>
+
+
